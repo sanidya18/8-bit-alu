@@ -15,8 +15,10 @@ module comparator_block(
 						zero_flag = 1'b1;
 						w1 = 8'b00000000;
 	  	  	end
-					else w1=8'b10000000;
-							zero_flag = 1'b0;
+					else begin
+						w1=8'b10000000;
+						zero_flag = 1'b0;
+					end
 
 			if(accumulator<auxiliary_b_register)
 				begin
@@ -24,9 +26,9 @@ module comparator_block(
 					zero_flag = 1'b0;
 				end
 				else w2 = w1;
-							zero_flag= 1'b0;
-								comparator_result = w2;
+
+			comparator_result = w2;
 		end
-		else comp_flag = 1'b0;
+		else {comp_flag,zero_flag} = 2'b00;
 	end
 endmodule

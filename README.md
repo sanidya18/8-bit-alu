@@ -1,6 +1,6 @@
 # 8-bit ALU
 
-An 8-bit arithmetic logic unit in Verilog. A 4-bit opcode selects one of seven functional blocks, and a 16-to-1 mux puts that block's output on a shared 16-bit result bus. This repo contains the design (RTL) only.
+An 8-bit arithmetic logic unit in Verilog. A 4-bit opcode selects one of seven functional blocks, and a 16-to-1 mux puts that block's output on a shared 16-bit result bus. The design has no clock. This repo contains the design (RTL) only.
 
 ![ALU](docs/alu_top.png)
 
@@ -39,8 +39,8 @@ A is `accumulator` and B is `auxiliary_b_register`.
 | `key` | input | 8 | Key for the secure block |
 | `init` | input | 1 | Active-low enable for the decoder |
 | `Result` | output | 16 | Output of the selected block |
-| `carry` | output | 1 | Carry from addition |
-| `zero_flag` | output | 1 | A equals B (see known issues) |
+| `carry` | output | 1 | Carry from addition, or borrow from subtraction |
+| `zero_flag` | output | 1 | A equals B, during compare |
 | `status_flag` | output | 1 | Key matches |
 | `cc_done_flag` | output | 1 | Code conversion has run |
 
@@ -68,7 +68,9 @@ A 4-to-16 decoder. Exactly one block is enabled at a time.
 
 ### Code conversion block
 
-Converts `dip_switches[3:0]`. The type is set by `dip_switches[7:4]`: 1 = BCD, 2 = Gray, 3 = Excess-3, 4 = Excess-5.
+Converts a 4-bit value. The type is set by the upper 4 bits of the input: 1 = BCD, 2 = Gray, 3 = Excess-3, 4 = Excess-5. The lower 4 bits are the value.
+
+The input is the DIP switches when `configuration_code` is 0, and the reordered DIP switches otherwise.
 
 ![Code conversion block](docs/code_conversion_block.png)
 
@@ -89,7 +91,7 @@ Reorders the DIP switch bits. Each digit is the input bit used, from MSB to LSB.
 
 ### Secure block
 
-Sets `status_flag` when `key` matches the input.
+Sets `status_flag` when `key` matches the input. The input is chosen the same way as for code conversion.
 
 ![Secure block](docs/secure_block.png)
 
@@ -103,12 +105,9 @@ Collects the completion flags into one 16-bit word.
 
 ![Result mux](docs/result_mux.png)
 
-## Known issues
+## Known limitation
 
-- `zero_flag` never goes high, even when A equals B.
-- Most completion flags are lost once the opcode changes, so opcode 14 only reports the secure and code conversion flags.
-- `carry` is not updated by subtraction, and can keep its value from an earlier addition.
-- The configured value does not reach the code conversion and secure blocks. They always use the DIP switches.
+The design has no clock or registers, so most completion flags clear when the opcode changes and opcode 14 cannot report them. Only the secure and code conversion flags stay set after they run.
 
 ## Author
 

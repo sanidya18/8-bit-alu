@@ -9,8 +9,7 @@ module configuration_block(
 
 	always@(*)begin
 		temp_reg = dip_switches;
-	 if(!config_enable)begin
-		config_done = 1'b1;
+		config_done = !config_enable;
 
 			case(config_code) // 8:1 mux
 
@@ -38,7 +37,5 @@ module configuration_block(
 								 	config_result[7:0] = temp_reg;
 								  end
 				endcase
-		end
-		else config_done = 1'b0;
 	end
 endmodule

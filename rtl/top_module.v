@@ -21,8 +21,6 @@ module top_module(
 	wire [7:0] config_result; // configuration result - to be fed to mux
 	wire [15:0] result_register; // to be fed to mux
 
-	reg  [7:0] config_result_reg;
-
 	wire [4:0] cc_result;         // code-conversion result - to be fed to mux
 
 	wire [15:0]d_out;         // decoder outputs intermediate
@@ -46,7 +44,6 @@ module top_module(
   reg comp_flag_reg;
 
 	wire config_done;																		// flag for configuration block
-	reg config_done_reg	;	                              // temp reg
 
 	wire secure_done;                                   // flag reg for secure block
 
@@ -118,15 +115,8 @@ module top_module(
 				.config_done(config_done));
 
 //-------------------------------------------------------------
-		always@(*)begin
-		config_result_reg = config_result;
-		config_done_reg = config_done;
-		end
-
-		assign cc_input = (config_done_reg)?(config_result_reg):(dip_switches); // assigning input for code conversion || 1st nibble - select code, 2nd nibble - value
-
-	//always@(*)begin
-	//	if(config_done_reg)begin
+		// configuration_code 0 passes the DIP switches through unchanged
+		assign cc_input = (configuration_code != 3'b000)?(config_result):(dip_switches); // assigning input for code conversion || 1st nibble - select code, 2nd nibble - value
 
 //---------CODE CONVERSION - BLOCK 5----------------------------
 
@@ -142,7 +132,7 @@ module top_module(
 
 //-------------------------------------------------------------
 
-		assign secure_input = (config_done_reg)?(config_result_reg):(dip_switches); // assigning input for secure block
+		assign secure_input = (configuration_code != 3'b000)?(config_result):(dip_switches); // assigning input for secure block
 
 //-----------SECURE BLOCK - BLOCK 6 ---------------------------
 
