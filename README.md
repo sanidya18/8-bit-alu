@@ -105,10 +105,6 @@ Collects the completion flags into one 16-bit word.
 
 ![Result mux](docs/result_mux.png)
 
-## Known limitation
-
-The design has no clock or registers, so most completion flags clear when the opcode changes and opcode 14 cannot report them. Only the secure and code conversion flags stay set after they run.
-
 ## Author
 
 Sanidya Benarjee Yajjala
